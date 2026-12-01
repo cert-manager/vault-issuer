@@ -88,7 +88,8 @@ func (w *vaultClientWrapper) Write(path string, data map[string]any) (*vault.Sec
 //
 // A mount path without the "/v1" prefix, such as "auth/aws", is accepted too. As
 // a result a mount whose own name starts with "v1/" has to be written with the
-// prefix, for example "/v1/v1/aws", because "v1/aws" is read as "/v1/aws".
+// prefix, for example "/v1/v1/auth/aws" for a namespace called "v1", because
+// "v1/auth/aws" is read as "/v1/auth/aws".
 func awsLoginPath(mountPath string) string {
 	loginPath := path.Join(mountPath, "login")
 	return strings.TrimPrefix(strings.TrimPrefix(loginPath, "/"), "v1/")

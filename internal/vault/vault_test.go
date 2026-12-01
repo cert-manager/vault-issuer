@@ -1229,14 +1229,14 @@ func TestAWSLoginPath(t *testing.T) {
 		mountPath string
 		want      string
 	}{
-		"default mount path":                 {mountPath: "/v1/auth/aws", want: "auth/aws/login"},
-		"custom mount path with v1 prefix":   {mountPath: "/v1/auth/foo", want: "auth/foo/login"},
-		"mount path without v1 prefix":       {mountPath: "auth/foo", want: "auth/foo/login"},
-		"leading slash without v1 prefix":    {mountPath: "/auth/foo", want: "auth/foo/login"},
-		"trailing slash":                     {mountPath: "/v1/auth/aws/", want: "auth/aws/login"},
-		"mount path nested below the mount":  {mountPath: "/v1/auth/team/aws", want: "auth/team/aws/login"},
-		"mount named v1/aws with the prefix": {mountPath: "/v1/v1/aws", want: "v1/aws/login"},
-		"v1/aws is read as /v1/aws":          {mountPath: "v1/aws", want: "aws/login"},
+		"default mount path":                  {mountPath: "/v1/auth/aws", want: "auth/aws/login"},
+		"custom mount path with v1 prefix":    {mountPath: "/v1/auth/foo", want: "auth/foo/login"},
+		"mount path without v1 prefix":        {mountPath: "auth/foo", want: "auth/foo/login"},
+		"leading slash without v1 prefix":     {mountPath: "/auth/foo", want: "auth/foo/login"},
+		"trailing slash":                      {mountPath: "/v1/auth/aws/", want: "auth/aws/login"},
+		"mount path nested below the mount":   {mountPath: "/v1/auth/team/aws", want: "auth/team/aws/login"},
+		"namespace named v1 with the prefix":  {mountPath: "/v1/v1/auth/aws", want: "v1/auth/aws/login"},
+		"v1/auth/aws is read as /v1/auth/aws": {mountPath: "v1/auth/aws", want: "auth/aws/login"},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {

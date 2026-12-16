@@ -475,8 +475,8 @@ var _ = framework.CertManagerDescribe("Vault Issuer [mtls]", func() {
 	It("should be ready with a valid serviceAccountRef", func(testingCtx context.Context) {
 		// Note that we reuse the same service account as for the Kubernetes
 		// auth based on secretRef. There should be no problem doing so.
-		By("Creating the Role and RoleBinding to let cert-manager use TokenRequest for the ServiceAccount")
-		err := vaultaddon.CreateKubernetesRoleForServiceAccountRefAuth(testingCtx, f.KubeClientSet, setup.Role(), f.Namespace.Name, vaultSecretServiceAccount)
+		By("Creating the Role and RoleBinding to let vault-issuer use TokenRequest for the ServiceAccount")
+		err := vaultaddon.CreateKubernetesRoleForServiceAccountRefAuth(testingCtx, f.KubeClientSet, setup.Role(), f.Namespace.Name, vaultSecretServiceAccount, f.Config.Addons.CertManager.ClusterResourceNamespace)
 		Expect(err).NotTo(HaveOccurred())
 		defer func() {
 			err := vaultaddon.CleanKubernetesRoleForServiceAccountRefAuth(testingCtx, f.KubeClientSet, setup.Role(), f.Namespace.Name, vaultSecretServiceAccount)

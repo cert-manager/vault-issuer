@@ -5,7 +5,7 @@ go 1.26.7
 require (
 	github.com/cert-manager/cert-manager v1.21.3
 	github.com/hashicorp/vault/api v1.23.0
-	github.com/onsi/ginkgo/v2 v2.36.0
+	github.com/onsi/ginkgo/v2 v2.37.0
 	github.com/onsi/gomega v1.45.0
 	k8s.io/api v0.37.4
 	k8s.io/apimachinery v0.37.4

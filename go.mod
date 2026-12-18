@@ -7,7 +7,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/config v1.34.0
 	github.com/aws/aws-sdk-go-v2/service/sts v1.57.0
 	github.com/cert-manager/cert-manager v1.22.0
-	github.com/cert-manager/issuer-lib v0.13.1
+	github.com/cert-manager/issuer-lib v0.14.0
 	github.com/go-logr/logr v1.4.4
 	github.com/hashicorp/vault/api v1.23.0
 	github.com/hashicorp/vault/sdk v0.26.0

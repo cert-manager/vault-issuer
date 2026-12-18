@@ -116,9 +116,7 @@ func withConditionDetail(pollErr error, conditions []cmapi.IssuerCondition, cond
 // test.domain.com from the named issuer.
 func NewCertManagerVaultCertificate(name, secretName, issuerName string, issuerKind string, duration *metav1.Duration, renewBefore *metav1.Duration) *cmapi.Certificate {
 	return &cmapi.Certificate{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: name,
-		},
+		Name: name,
 		Spec: cmapi.CertificateSpec{
 			CommonName:  "test.domain.com",
 			SecretName:  secretName,

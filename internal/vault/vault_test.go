@@ -349,8 +349,8 @@ func fakeSecretReaderFor(namespace, name string, data map[string][]byte) client.
 				}
 
 				(&corev1.Secret{
-					ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: name},
-					Data:       data,
+					Namespace: namespace, Name: name,
+					Data: data,
 				}).DeepCopyInto(out)
 
 				return nil
@@ -654,9 +654,7 @@ func TestSetToken(t *testing.T) {
 					CABundle: []byte(testLeafCertificate),
 					Auth: cmapiv1.VaultAuth{
 						TokenSecretRef: &cmmeta.SecretKeySelector{
-							LocalObjectReference: cmmeta.LocalObjectReference{
-								Name: "secret-ref-name",
-							},
+							Name: "secret-ref-name",
 						},
 					},
 				}),
@@ -672,10 +670,8 @@ func TestSetToken(t *testing.T) {
 					CABundle: []byte(testLeafCertificate),
 					Auth: cmapiv1.VaultAuth{
 						TokenSecretRef: &cmmeta.SecretKeySelector{
-							LocalObjectReference: cmmeta.LocalObjectReference{
-								Name: "secret-ref-name",
-							},
-							Key: "my-token-key",
+							Name: "secret-ref-name",
+							Key:  "my-token-key",
 						},
 					},
 				}),
@@ -928,10 +924,8 @@ func TestSetToken(t *testing.T) {
 							},
 						},
 						TokenSecretRef: &cmmeta.SecretKeySelector{
-							LocalObjectReference: cmmeta.LocalObjectReference{
-								Name: "secret-ref-name",
-							},
-							Key: "my-token-key",
+							Name: "secret-ref-name",
+							Key:  "my-token-key",
 						},
 					},
 				}),
@@ -1322,10 +1316,8 @@ func TestAppRoleRef(t *testing.T) {
 				},
 			},
 			fakeLister: fakeCl.NewClientBuilder().WithRuntimeObjects(&corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "secret-name",
-					Namespace: "test-namespace",
-				},
+				Name:      "secret-name",
+				Namespace: "test-namespace",
 				Data: map[string][]byte{
 					"foo": []byte("bar"),
 				},
@@ -1346,10 +1338,8 @@ func TestAppRoleRef(t *testing.T) {
 				},
 			},
 			fakeLister: fakeCl.NewClientBuilder().WithRuntimeObjects(&corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "secret-name",
-					Namespace: "test-namespace",
-				},
+				Name:      "secret-name",
+				Namespace: "test-namespace",
 				Data: map[string][]byte{
 					"foo":    []byte("bar"),
 					"my-key": []byte("  my-key-data  "),
@@ -1417,10 +1407,8 @@ func TestTokenRef(t *testing.T) {
 
 		"if no vault at key exists then error": {
 			fakeLister: fakeCl.NewClientBuilder().WithRuntimeObjects(&corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      testName,
-					Namespace: testNamespace,
-				},
+				Name:      testName,
+				Namespace: testNamespace,
 				Data: map[string][]byte{
 					"foo": []byte("bar"),
 				},
@@ -1433,10 +1421,8 @@ func TestTokenRef(t *testing.T) {
 		},
 		"if value exists at key then return with whitespace trimmed": {
 			fakeLister: fakeCl.NewClientBuilder().WithRuntimeObjects(&corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      testName,
-					Namespace: testNamespace,
-				},
+				Name:      testName,
+				Namespace: testNamespace,
 				Data: map[string][]byte{
 					"foo":   []byte("bar"),
 					"a-key": []byte("  my-token  "),
@@ -1448,10 +1434,8 @@ func TestTokenRef(t *testing.T) {
 		},
 		"if no key is given then it should default to 'token'": {
 			fakeLister: fakeCl.NewClientBuilder().WithRuntimeObjects(&corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      testName,
-					Namespace: testNamespace,
-				},
+				Name:      testName,
+				Namespace: testNamespace,
 				Data: map[string][]byte{
 					"foo":   []byte("bar"),
 					"token": []byte(" my-token              "),
@@ -1555,10 +1539,8 @@ func TestNewConfig(t *testing.T) {
 				gen.SetIssuerVault(cmapiv1.VaultIssuer{
 					Server: "https://vault.example.com",
 					CABundleSecretRef: &cmmeta.SecretKeySelector{
-						Key: "my-bundle.crt",
-						LocalObjectReference: cmmeta.LocalObjectReference{
-							Name: "bundle",
-						},
+						Key:  "my-bundle.crt",
+						Name: "bundle",
 					},
 				},
 				)),
@@ -1585,9 +1567,7 @@ func TestNewConfig(t *testing.T) {
 				gen.SetIssuerVault(cmapiv1.VaultIssuer{
 					Server: "https://vault.example.com",
 					CABundleSecretRef: &cmmeta.SecretKeySelector{
-						LocalObjectReference: cmmeta.LocalObjectReference{
-							Name: "bundle",
-						},
+						Name: "bundle",
 					},
 				},
 				)),
@@ -1614,10 +1594,8 @@ func TestNewConfig(t *testing.T) {
 				gen.SetIssuerVault(cmapiv1.VaultIssuer{
 					Server: "https://vault.example.com",
 					CABundleSecretRef: &cmmeta.SecretKeySelector{
-						Key: "my-bundle.crt",
-						LocalObjectReference: cmmeta.LocalObjectReference{
-							Name: "bundle",
-						},
+						Key:  "my-bundle.crt",
+						Name: "bundle",
 					},
 				},
 				)),
@@ -1653,19 +1631,13 @@ func TestNewConfig(t *testing.T) {
 				gen.SetIssuerVault(cmapiv1.VaultIssuer{
 					Server: "https://vault.example.com",
 					CABundleSecretRef: &cmmeta.SecretKeySelector{
-						LocalObjectReference: cmmeta.LocalObjectReference{
-							Name: "bundle",
-						},
+						Name: "bundle",
 					},
 					ClientCertSecretRef: &cmmeta.SecretKeySelector{
-						LocalObjectReference: cmmeta.LocalObjectReference{
-							Name: "bundle",
-						},
+						Name: "bundle",
 					},
 					ClientKeySecretRef: &cmmeta.SecretKeySelector{
-						LocalObjectReference: cmmeta.LocalObjectReference{
-							Name: "bundle",
-						},
+						Name: "bundle",
 					},
 				},
 				)),
@@ -1695,19 +1667,13 @@ func TestNewConfig(t *testing.T) {
 				gen.SetIssuerVault(cmapiv1.VaultIssuer{
 					Server: "https://vault.example.com",
 					CABundleSecretRef: &cmmeta.SecretKeySelector{
-						LocalObjectReference: cmmeta.LocalObjectReference{
-							Name: "bundle",
-						},
+						Name: "bundle",
 					},
 					ClientCertSecretRef: &cmmeta.SecretKeySelector{
-						LocalObjectReference: cmmeta.LocalObjectReference{
-							Name: "bundle",
-						},
+						Name: "bundle",
 					},
 					ClientKeySecretRef: &cmmeta.SecretKeySelector{
-						LocalObjectReference: cmmeta.LocalObjectReference{
-							Name: "bundle",
-						},
+						Name: "bundle",
 					},
 				},
 				)),
@@ -1785,10 +1751,8 @@ func TestRequestTokenWithAppRoleRef(t *testing.T) {
 	// The Vault under test resolves the AppRole secret in its own namespace,
 	// so this must match basicAppRoleRef and the "test-namespace" below.
 	basicSecretLister := fakeCl.NewClientBuilder().WithRuntimeObjects(&corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "test-secret",
-			Namespace: "test-namespace",
-		},
+		Name:      "test-secret",
+		Namespace: "test-namespace",
 		Data: map[string][]byte{
 			"my-key": []byte("my-key-data"),
 		},
@@ -1913,10 +1877,8 @@ func TestNewWithVaultNamespaces(t *testing.T) {
 	}
 
 	fakeReader := fakeCl.NewClientBuilder().WithRuntimeObjects(&corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "secret1",
-			Namespace: "k8s-ns1",
-		},
+		Name:      "secret1",
+		Namespace: "k8s-ns1",
 		Data: map[string][]byte{
 			"key1": []byte("not-used"),
 		},
@@ -1930,10 +1892,8 @@ func TestNewWithVaultNamespaces(t *testing.T) {
 				func(ns string) CreateToken { return nil },
 				fakeReader,
 				&cmapiv1.Issuer{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      "issuer1",
-						Namespace: "k8s-ns1",
-					},
+					Name:      "issuer1",
+					Namespace: "k8s-ns1",
 					Spec: cmapiv1.IssuerSpec{
 						IssuerConfig: cmapiv1.IssuerConfig{
 							Vault: &cmapiv1.VaultIssuer{
@@ -1941,10 +1901,8 @@ func TestNewWithVaultNamespaces(t *testing.T) {
 								Namespace: tc.vaultNS,
 								Auth: cmapiv1.VaultAuth{
 									TokenSecretRef: &cmmeta.SecretKeySelector{
-										LocalObjectReference: cmmeta.LocalObjectReference{
-											Name: "secret1",
-										},
-										Key: "key1",
+										Name: "secret1",
+										Key:  "key1",
 									},
 								},
 							},
@@ -1974,10 +1932,8 @@ func TestIsVaultInitiatedAndUnsealedIntegration(t *testing.T) {
 	defer server.Close()
 
 	fakeReader := fakeCl.NewClientBuilder().WithRuntimeObjects(&corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "secret1",
-			Namespace: "k8s-ns1",
-		},
+		Name:      "secret1",
+		Namespace: "k8s-ns1",
 		Data: map[string][]byte{
 			"key1": []byte(vaultToken),
 		},
@@ -1989,10 +1945,8 @@ func TestIsVaultInitiatedAndUnsealedIntegration(t *testing.T) {
 		func(ns string) CreateToken { return nil },
 		fakeReader,
 		&cmapiv1.Issuer{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "issuer1",
-				Namespace: "k8s-ns1",
-			},
+			Name:      "issuer1",
+			Namespace: "k8s-ns1",
 			Spec: cmapiv1.IssuerSpec{
 				IssuerConfig: cmapiv1.IssuerConfig{
 					Vault: &cmapiv1.VaultIssuer{
@@ -2000,10 +1954,8 @@ func TestIsVaultInitiatedAndUnsealedIntegration(t *testing.T) {
 						Namespace: "ns1",
 						Auth: cmapiv1.VaultAuth{
 							TokenSecretRef: &cmmeta.SecretKeySelector{
-								LocalObjectReference: cmmeta.LocalObjectReference{
-									Name: "secret1",
-								},
-								Key: "key1",
+								Name: "secret1",
+								Key:  "key1",
 							},
 						},
 					},
@@ -2044,10 +1996,8 @@ func TestSignIntegration(t *testing.T) {
 	defer server.Close()
 
 	fakeReader := fakeCl.NewClientBuilder().WithRuntimeObjects(&corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "secret1",
-			Namespace: "k8s-ns1",
-		},
+		Name:      "secret1",
+		Namespace: "k8s-ns1",
 		Data: map[string][]byte{
 			"key1": []byte(vaultToken),
 		},
@@ -2059,10 +2009,8 @@ func TestSignIntegration(t *testing.T) {
 		func(ns string) CreateToken { return nil },
 		fakeReader,
 		&cmapiv1.Issuer{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "issuer1",
-				Namespace: "k8s-ns1",
-			},
+			Name:      "issuer1",
+			Namespace: "k8s-ns1",
 			Spec: cmapiv1.IssuerSpec{
 				IssuerConfig: cmapiv1.IssuerConfig{
 					Vault: &cmapiv1.VaultIssuer{
@@ -2071,10 +2019,8 @@ func TestSignIntegration(t *testing.T) {
 						Namespace: vaultNamespace,
 						Auth: cmapiv1.VaultAuth{
 							TokenSecretRef: &cmmeta.SecretKeySelector{
-								LocalObjectReference: cmmeta.LocalObjectReference{
-									Name: "secret1",
-								},
-								Key: "key1",
+								Name: "secret1",
+								Key:  "key1",
 							},
 						},
 					},

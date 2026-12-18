@@ -266,7 +266,18 @@ func (h *Helper) WaitCertificateRequestIssuedValidTLS(ctx context.Context, ns, n
 // algorithm and the isCA field.
 func computeExpectedKeyUsages(requestedUsages []cmapi.KeyUsage, isCA bool, keyAlg cmapi.PrivateKeyAlgorithm, issuerSpec *cmapi.IssuerSpec) (x509.KeyUsage, []x509.ExtKeyUsage, error) {
 
-	requestedKeyUsages, requestedExtendedKeyUsages, err := pki.KeyUsagesForCertificateOrCertificateRequest(requestedUsages, isCA)
+	// ECDSA and Ed25519 keys have different default key usages.
+	pubKeyAlgo := x509.UnknownPublicKeyAlgorithm
+	switch keyAlg {
+	case cmapi.RSAKeyAlgorithm:
+		pubKeyAlgo = x509.RSA
+	case cmapi.ECDSAKeyAlgorithm:
+		pubKeyAlgo = x509.ECDSA
+	case cmapi.Ed25519KeyAlgorithm:
+		pubKeyAlgo = x509.Ed25519
+	}
+
+	requestedKeyUsages, requestedExtendedKeyUsages, err := pki.KeyUsagesForPublicKeyAlgorithm(requestedUsages, isCA, pubKeyAlgo)
 	var expectedKeyUsages x509.KeyUsage
 	if err != nil {
 		return expectedKeyUsages, nil, fmt.Errorf("failed to build key usages from certificate: %s", err)

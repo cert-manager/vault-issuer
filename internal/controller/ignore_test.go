@@ -24,7 +24,6 @@ import (
 	cmapi "github.com/cert-manager/cert-manager/pkg/apis/certmanager/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
@@ -40,21 +39,15 @@ func TestIgnoreCertificateRequest(t *testing.T) {
 	issuerGVK := cmapi.SchemeGroupVersion.WithKind(cmapi.IssuerKind)
 	clusterIssuerGVK := cmapi.SchemeGroupVersion.WithKind(cmapi.ClusterIssuerKind)
 
-	vaultSpec := cmapi.IssuerSpec{IssuerConfig: cmapi.IssuerConfig{
-		Vault: &cmapi.VaultIssuer{Server: "https://vault.example", Path: "pki/sign/example"},
-	}}
-	selfSignedSpec := cmapi.IssuerSpec{IssuerConfig: cmapi.IssuerConfig{
-		SelfSigned: &cmapi.SelfSignedIssuer{},
-	}}
-	caSpec := cmapi.IssuerSpec{IssuerConfig: cmapi.IssuerConfig{
-		CA: &cmapi.CAIssuer{SecretName: "ca"},
-	}}
+	vaultSpec := cmapi.IssuerSpec{Vault: &cmapi.VaultIssuer{Server: "https://vault.example", Path: "pki/sign/example"}}
+	selfSignedSpec := cmapi.IssuerSpec{SelfSigned: &cmapi.SelfSignedIssuer{}}
+	caSpec := cmapi.IssuerSpec{CA: &cmapi.CAIssuer{SecretName: "ca"}}
 
 	objects := []client.Object{
-		&cmapi.Issuer{ObjectMeta: metav1.ObjectMeta{Name: "vault", Namespace: "team-a"}, Spec: vaultSpec},
-		&cmapi.Issuer{ObjectMeta: metav1.ObjectMeta{Name: "selfsigned", Namespace: "team-a"}, Spec: selfSignedSpec},
-		&cmapi.ClusterIssuer{ObjectMeta: metav1.ObjectMeta{Name: "vault"}, Spec: vaultSpec},
-		&cmapi.ClusterIssuer{ObjectMeta: metav1.ObjectMeta{Name: "ca"}, Spec: caSpec},
+		&cmapi.Issuer{Name: "vault", Namespace: "team-a", Spec: vaultSpec},
+		&cmapi.Issuer{Name: "selfsigned", Namespace: "team-a", Spec: selfSignedSpec},
+		&cmapi.ClusterIssuer{Name: "vault", Spec: vaultSpec},
+		&cmapi.ClusterIssuer{Name: "ca", Spec: caSpec},
 	}
 
 	apiErr := errors.New("apiserver unavailable")

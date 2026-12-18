@@ -144,9 +144,7 @@ func (f *Framework) AfterEach(ctx context.Context) {
 // CreateKubeNamespace creates a namespace whose name starts with baseName.
 func (f *Framework) CreateKubeNamespace(ctx context.Context, baseName string) (*corev1.Namespace, error) {
 	ns := &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{
-			GenerateName: fmt.Sprintf("e2e-tests-%v-", baseName),
-		},
+		GenerateName: fmt.Sprintf("e2e-tests-%v-", baseName),
 	}
 
 	created, err := f.KubeClientSet.CoreV1().Namespaces().Create(ctx, ns, metav1.CreateOptions{})

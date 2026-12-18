@@ -39,12 +39,9 @@ func TestIgnoreCertificateRequest(t *testing.T) {
 	issuerGVK := cmapi.SchemeGroupVersion.WithKind(cmapi.IssuerKind)
 	clusterIssuerGVK := cmapi.SchemeGroupVersion.WithKind(cmapi.ClusterIssuerKind)
 
-	vaultSpec := cmapi.IssuerSpec{
-		Vault: &cmapi.VaultIssuer{Server: "https://vault.example", Path: "pki/sign/example"}}
-	selfSignedSpec := cmapi.IssuerSpec{
-		SelfSigned: &cmapi.SelfSignedIssuer{}}
-	caSpec := cmapi.IssuerSpec{
-		CA: &cmapi.CAIssuer{SecretName: "ca"}}
+	vaultSpec := cmapi.IssuerSpec{Vault: &cmapi.VaultIssuer{Server: "https://vault.example", Path: "pki/sign/example"}}
+	selfSignedSpec := cmapi.IssuerSpec{SelfSigned: &cmapi.SelfSignedIssuer{}}
+	caSpec := cmapi.IssuerSpec{CA: &cmapi.CAIssuer{SecretName: "ca"}}
 
 	objects := []client.Object{
 		&cmapi.Issuer{Name: "vault", Namespace: "team-a", Spec: vaultSpec},

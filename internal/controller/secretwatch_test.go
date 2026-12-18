@@ -25,7 +25,7 @@ import (
 )
 
 func TestVaultIssuerUsesSecret(t *testing.T) {
-	ref := cmmeta.SecretKeySelector{LocalObjectReference: cmmeta.LocalObjectReference{Name: "wanted"}}
+	ref := cmmeta.SecretKeySelector{Name: "wanted"}
 
 	// One entry per Secret reference reachable from .spec.vault. If a new
 	// reference is added to the API, add it here too, or rotating that Secret

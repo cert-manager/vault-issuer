@@ -23,7 +23,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -79,7 +78,7 @@ func (s *Signer) issuersForSecret(c client.Client, clusterScoped bool) handler.M
 			for i := range list.Items {
 				if vaultIssuerUsesSecret(list.Items[i].Spec.Vault, name) {
 					requests = append(requests, reconcile.Request{
-						NamespacedName: types.NamespacedName{Name: list.Items[i].Name},
+						Name: list.Items[i].Name,
 					})
 				}
 			}
@@ -97,7 +96,7 @@ func (s *Signer) issuersForSecret(c client.Client, clusterScoped bool) handler.M
 		for i := range list.Items {
 			if vaultIssuerUsesSecret(list.Items[i].Spec.Vault, name) {
 				requests = append(requests, reconcile.Request{
-					NamespacedName: types.NamespacedName{Name: list.Items[i].Name, Namespace: namespace},
+					Name: list.Items[i].Name, Namespace: namespace,
 				})
 			}
 		}

@@ -50,7 +50,6 @@ const FieldOwner = "vault.cert-manager.io"
 // +kubebuilder:rbac:groups=certificates.k8s.io,resources=signers,verbs=sign,resourceNames=issuers.cert-manager.io/*;clusterissuers.cert-manager.io/*
 
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;list;watch
-// +kubebuilder:rbac:groups="",resources=serviceaccounts/token,verbs=create
 // +kubebuilder:rbac:groups="",resources=events,verbs=create;patch
 // issuer-lib records events through k8s.io/client-go/tools/events, which writes
 // to events.k8s.io/v1 rather than the legacy core API.

@@ -369,8 +369,8 @@ var _ = framework.CertManagerDescribe("Vault Issuer", func() {
 	It("should be ready with a valid serviceAccountRef", func(testingCtx context.Context) {
 		// Note that we reuse the same service account as for the Kubernetes
 		// auth based on secretRef. There should be no problem doing so.
-		By("Creating the Role and RoleBinding to let cert-manager use TokenRequest for the ServiceAccount")
-		err := vaultaddon.CreateKubernetesRoleForServiceAccountRefAuth(testingCtx, f.KubeClientSet, setup.Role(), f.Namespace.Name, vaultSecretServiceAccount)
+		By("Creating the Role and RoleBinding to let vault-issuer use TokenRequest for the ServiceAccount")
+		err := vaultaddon.CreateKubernetesRoleForServiceAccountRefAuth(testingCtx, f.KubeClientSet, setup.Role(), f.Namespace.Name, vaultSecretServiceAccount, f.Config.Addons.CertManager.ClusterResourceNamespace)
 		Expect(err).NotTo(HaveOccurred())
 		defer func() {
 			err := vaultaddon.CleanKubernetesRoleForServiceAccountRefAuth(testingCtx, f.KubeClientSet, setup.Role(), f.Namespace.Name, vaultSecretServiceAccount)
@@ -397,5 +397,32 @@ var _ = framework.CertManagerDescribe("Vault Issuer", func() {
 				Status: cmmeta.ConditionTrue,
 			})
 		Expect(err).NotTo(HaveOccurred())
+	})
+	It("should not be ready with a serviceAccountRef when vault-issuer may not create tokens for the ServiceAccount", func(testingCtx context.Context) {
+		By("Creating an Issuer without a Role for the ServiceAccount")
+		vaultIssuer := gen.IssuerWithRandomName(issuerGeneratorName,
+			gen.SetIssuerNamespace(f.Namespace.Name),
+			gen.SetIssuerVaultURL(addon.Vault.Details().URL),
+			gen.SetIssuerVaultPath(setup.IntermediateSignPath()),
+			gen.SetIssuerVaultCABundle(addon.Vault.Details().VaultCA),
+			gen.SetIssuerVaultKubernetesAuthServiceAccount(vaultSecretServiceAccount, setup.Role(), setup.KubernetesAuthPath()))
+		vaultIssuer, err := f.CertManagerClientSet.CertmanagerV1().Issuers(f.Namespace.Name).Create(testingCtx, vaultIssuer, metav1.CreateOptions{})
+		Expect(err).NotTo(HaveOccurred())
+
+		issuerName = vaultIssuer.Name
+
+		By("Waiting for Issuer to become not Ready")
+		err = e2eutil.WaitForIssuerCondition(testingCtx, f.CertManagerClientSet.CertmanagerV1().Issuers(f.Namespace.Name),
+			vaultIssuer.Name,
+			v1.IssuerCondition{
+				Type:   v1.IssuerConditionReady,
+				Status: cmmeta.ConditionFalse,
+			})
+		Expect(err).NotTo(HaveOccurred())
+
+		By("Checking that the reason is the missing permission")
+		vaultIssuer, err = f.CertManagerClientSet.CertmanagerV1().Issuers(f.Namespace.Name).Get(testingCtx, vaultIssuer.Name, metav1.GetOptions{})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(vaultIssuer.Status.Conditions).To(ContainElement(HaveField("Message", ContainSubstring("forbidden"))))
 	})
 })

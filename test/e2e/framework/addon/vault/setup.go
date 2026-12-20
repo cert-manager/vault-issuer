@@ -645,7 +645,10 @@ func (v *VaultInitializer) CleanKubernetesRole(ctx context.Context, client kuber
 	return nil
 }
 
-func RoleAndBindingForServiceAccountRefAuth(roleName, namespace, serviceAccount string) (*rbacv1.Role, *rbacv1.RoleBinding) {
+// RoleAndBindingForServiceAccountRefAuth returns a Role which allows tokens to
+// be created for serviceAccount, and a RoleBinding which grants that Role to
+// the vault-issuer ServiceAccount in controllerNamespace.
+func RoleAndBindingForServiceAccountRefAuth(roleName, namespace, serviceAccount, controllerNamespace string) (*rbacv1.Role, *rbacv1.RoleBinding) {
 	return &rbacv1.Role{
 			Name:      roleName,
 			Namespace: namespace,
@@ -667,8 +670,8 @@ func RoleAndBindingForServiceAccountRefAuth(roleName, namespace, serviceAccount 
 			},
 			Subjects: []rbacv1.Subject{
 				{
-					Name:      "cert-manager",
-					Namespace: "cert-manager",
+					Name:      "vault-issuer",
+					Namespace: controllerNamespace,
 					Kind:      "ServiceAccount",
 				},
 			},
@@ -677,8 +680,8 @@ func RoleAndBindingForServiceAccountRefAuth(roleName, namespace, serviceAccount 
 
 // CreateKubernetesRoleForServiceAccountRefAuth creates a service account and a
 // role for using the "serviceAccountRef" field.
-func CreateKubernetesRoleForServiceAccountRefAuth(ctx context.Context, client kubernetes.Interface, roleName, saNS, saName string) error {
-	role, binding := RoleAndBindingForServiceAccountRefAuth(roleName, saNS, saName)
+func CreateKubernetesRoleForServiceAccountRefAuth(ctx context.Context, client kubernetes.Interface, roleName, saNS, saName, controllerNamespace string) error {
+	role, binding := RoleAndBindingForServiceAccountRefAuth(roleName, saNS, saName, controllerNamespace)
 	_, err := client.RbacV1().Roles(saNS).Create(ctx, role, metav1.CreateOptions{})
 	if err != nil {
 		return fmt.Errorf("error creating Role for Kubernetes auth ServiceAccount with serviceAccountRef: %s", err.Error())

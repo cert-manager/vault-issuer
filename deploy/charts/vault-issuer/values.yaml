@@ -1,9 +1,25 @@
 # +docs:section=Global
 global:
   rbac:
-    # Create the ClusterRole, ClusterRoleBinding, Roles and RoleBindings that
-    # vault-issuer needs.
+    # Create the ClusterRole, ClusterRoleBinding, Roles and RoleBindings that vault-issuer needs.
     create: true
+
+  # Reference to one or more secrets to be used when pulling images, in
+  # addition to `imagePullSecrets`. When vault-issuer is installed as a
+  # sub-chart of cert-manager, cert-manager's `global.imagePullSecrets` is
+  # inherited here.
+  imagePullSecrets: []
+
+  # Labels to apply to all resources, in addition to `commonLabels` (which
+  # takes precedence on conflict). When vault-issuer is installed as a
+  # sub-chart of cert-manager, cert-manager's `global.commonLabels` is
+  # inherited here.
+  commonLabels: {}
+
+  # Priority class of the pod, used when `priorityClassName` is unset. When
+  # vault-issuer is installed as a sub-chart of cert-manager, cert-manager's
+  # `global.priorityClassName` is inherited here.
+  priorityClassName: ""
 
 # The number of replicas of vault-issuer to run.
 #
@@ -170,7 +186,7 @@ topologySpreadConstraints: []
 
 app:
   # The format of vault-issuer logging. Accepted values are text or json.
-  logFormat: text
+  logFormat: json
 
   # The verbosity of vault-issuer logging. This takes a value from 1-5, with
   # the higher value being more verbose.
@@ -184,10 +200,17 @@ app:
     # namespace of their own.
     #
     # This must equal the `clusterResourceNamespace` of the cert-manager
-    # installation vault-issuer is replacing (cert-manager defaults it to its
-    # own namespace), otherwise existing ClusterIssuers cannot find their
-    # Secrets and go NotReady.
-    clusterResourceNamespace: cert-manager
+    # installation vault-issuer is replacing, otherwise existing ClusterIssuers
+    # cannot find their Secrets and go NotReady.
+    #
+    # When unset it defaults to the release namespace, which is also
+    # cert-manager's default. That is the right value whenever vault-issuer is
+    # installed into the same namespace as cert-manager, including when it is
+    # installed as a sub-chart of the cert-manager chart. Set it explicitly if
+    # vault-issuer runs in a different namespace from cert-manager, or if
+    # cert-manager's `clusterResourceNamespace` is overridden.
+    # +docs:property
+    clusterResourceNamespace: ""
 
     # Allow namespaced Issuers to authenticate with credentials drawn from the
     # controller's environment, such as instance metadata or IRSA, rather than

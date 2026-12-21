@@ -11,6 +11,28 @@
 > ```
 
 Create the ClusterRole, ClusterRoleBinding, Roles and RoleBindings that vault-issuer needs.
+#### **global.imagePullSecrets** ~ `array`
+> Default value:
+> ```yaml
+> []
+> ```
+
+Reference to one or more secrets to be used when pulling images, in addition to `imagePullSecrets`. When vault-issuer is installed as a sub-chart of cert-manager, cert-manager's `global.imagePullSecrets` is inherited here.
+#### **global.commonLabels** ~ `object`
+> Default value:
+> ```yaml
+> {}
+> ```
+
+Labels to apply to all resources, in addition to `commonLabels` (which takes precedence on conflict). When vault-issuer is installed as a sub-chart of cert-manager, cert-manager's `global.commonLabels` is inherited here.
+#### **global.priorityClassName** ~ `string`
+> Default value:
+> ```yaml
+> ""
+> ```
+
+Priority class of the pod, used when `priorityClassName` is unset. When vault-issuer is installed as a sub-chart of cert-manager, cert-manager's  
+`global.priorityClassName` is inherited here.
 #### **replicaCount** ~ `number,string,null`
 > Default value:
 > ```yaml
@@ -280,7 +302,7 @@ topologySpreadConstraints:
 #### **app.logFormat** ~ `string`
 > Default value:
 > ```yaml
-> text
+> json
 > ```
 
 The format of vault-issuer logging. Accepted values are text or json.
@@ -294,15 +316,17 @@ The verbosity of vault-issuer logging. This takes a value from 1-5, with the hig
 #### **app.issuer.clusterResourceNamespace** ~ `string`
 > Default value:
 > ```yaml
-> cert-manager
+> ""
 > ```
 
 The namespace Secrets referenced by a ClusterIssuer are read from.  
   
 Namespaced Issuers always read their Secrets from their own namespace; this setting only applies to cluster-scoped Issuers, which have no namespace of their own.  
   
-This must equal the `clusterResourceNamespace` of the cert-manager installation vault-issuer is replacing (cert-manager defaults it to its own namespace), otherwise existing ClusterIssuers cannot find their  
-Secrets and go NotReady.
+This must equal the `clusterResourceNamespace` of the cert-manager installation vault-issuer is replacing, otherwise existing ClusterIssuers cannot find their Secrets and go NotReady.  
+  
+When unset it defaults to the release namespace, which is also cert-manager's default. That is the right value whenever vault-issuer is installed into the same namespace as cert-manager, including when it is installed as a sub-chart of the cert-manager chart. Set it explicitly if vault-issuer runs in a different namespace from cert-manager, or if cert-manager's `clusterResourceNamespace` is overridden.
+
 #### **app.issuer.ambientCredentials** ~ `bool`
 > Default value:
 > ```yaml

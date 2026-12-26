@@ -160,8 +160,8 @@
       "type": "boolean"
     },
     "helm-values.app.issuer.clusterResourceNamespace": {
-      "default": "cert-manager",
-      "description": "The namespace Secrets referenced by a ClusterIssuer are read from.\n\nNamespaced Issuers always read their Secrets from their own namespace; this setting only applies to cluster-scoped Issuers, which have no namespace of their own.\n\nThis must equal the `clusterResourceNamespace` of the cert-manager installation vault-issuer is replacing (cert-manager defaults it to its own namespace), otherwise existing ClusterIssuers cannot find their\nSecrets and go NotReady.",
+      "default": "",
+      "description": "The namespace Secrets referenced by a ClusterIssuer are read from.\n\nNamespaced Issuers always read their Secrets from their own namespace; this setting only applies to cluster-scoped Issuers, which have no namespace of their own.\n\nThis must equal the `clusterResourceNamespace` of the cert-manager installation vault-issuer is replacing, otherwise existing ClusterIssuers cannot find their Secrets and go NotReady.\n\nWhen unset it defaults to the release namespace, which is also cert-manager's default. That is the right value whenever vault-issuer is installed into the same namespace as cert-manager, including when it is installed as a sub-chart of the cert-manager chart. Set it explicitly if vault-issuer runs in a different namespace from cert-manager, or if cert-manager's `clusterResourceNamespace` is overridden.",
       "type": "string"
     },
     "helm-values.app.issuer.maxRetryDuration": {
@@ -200,7 +200,7 @@
       "type": "string"
     },
     "helm-values.app.logFormat": {
-      "default": "text",
+      "default": "json",
       "description": "The format of vault-issuer logging. Accepted values are text or json.",
       "type": "string"
     },
@@ -400,11 +400,36 @@
     "helm-values.global": {
       "description": "Global values shared across all (sub)charts",
       "properties": {
+        "commonLabels": {
+          "$ref": "#/$defs/helm-values.global.commonLabels"
+        },
+        "imagePullSecrets": {
+          "$ref": "#/$defs/helm-values.global.imagePullSecrets"
+        },
+        "priorityClassName": {
+          "$ref": "#/$defs/helm-values.global.priorityClassName"
+        },
         "rbac": {
           "$ref": "#/$defs/helm-values.global.rbac"
         }
       },
       "type": "object"
+    },
+    "helm-values.global.commonLabels": {
+      "default": {},
+      "description": "Labels to apply to all resources, in addition to `commonLabels` (which takes precedence on conflict). When vault-issuer is installed as a sub-chart of cert-manager, cert-manager's `global.commonLabels` is inherited here.",
+      "type": "object"
+    },
+    "helm-values.global.imagePullSecrets": {
+      "default": [],
+      "description": "Reference to one or more secrets to be used when pulling images, in addition to `imagePullSecrets`. When vault-issuer is installed as a sub-chart of cert-manager, cert-manager's `global.imagePullSecrets` is inherited here.",
+      "items": {},
+      "type": "array"
+    },
+    "helm-values.global.priorityClassName": {
+      "default": "",
+      "description": "Priority class of the pod, used when `priorityClassName` is unset. When vault-issuer is installed as a sub-chart of cert-manager, cert-manager's\n`global.priorityClassName` is inherited here.",
+      "type": "string"
     },
     "helm-values.global.rbac": {
       "properties": {

@@ -24,8 +24,9 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
-{{- if .Values.commonLabels}}
-{{ toYaml .Values.commonLabels }}
+{{- /* Chart-level commonLabels win over labels inherited via global. */}}
+{{- with merge (deepCopy (.Values.commonLabels | default dict)) (.Values.global.commonLabels | default dict) }}
+{{ toYaml . }}
 {{- end }}
 {{- end -}}
 
@@ -110,9 +111,10 @@ Create the name of the service account to use
 
 {{/*
 The namespace Secrets referenced by a ClusterIssuer are read from.
-This must match cert-manager's clusterResourceNamespace, so it is never
-inferred from the release namespace.
+This must match cert-manager's clusterResourceNamespace. Like cert-manager, it
+defaults to the release namespace, so the two agree whenever they are
+installed together; anything else must be set explicitly.
 */}}
 {{- define "vault-issuer.clusterResourceNamespace" -}}
-    {{ required "app.issuer.clusterResourceNamespace must be set to cert-manager's clusterResourceNamespace" .Values.app.issuer.clusterResourceNamespace }}
+    {{ .Values.app.issuer.clusterResourceNamespace | default (include "vault-issuer.namespace" .) }}
 {{- end -}}

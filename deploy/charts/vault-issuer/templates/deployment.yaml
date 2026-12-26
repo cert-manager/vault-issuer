@@ -34,7 +34,7 @@ spec:
       {{- if hasKey .Values "automountServiceAccountToken" }}
       automountServiceAccountToken: {{ .Values.automountServiceAccountToken }}
       {{- end }}
-      {{- with .Values.imagePullSecrets }}
+      {{- with concat (.Values.global.imagePullSecrets | default list) (.Values.imagePullSecrets | default list) }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
@@ -82,7 +82,7 @@ spec:
       securityContext:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- with .Values.priorityClassName }}
+      {{- with (.Values.priorityClassName | default .Values.global.priorityClassName) }}
       priorityClassName: "{{ . }}"
       {{- end }}
       {{- with .Values.nodeSelector }}

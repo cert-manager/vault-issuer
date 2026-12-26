@@ -2,16 +2,26 @@ suite: controller deployment
 templates:
   - deployment.yaml
 tests:
-  - it: passes the cluster resource namespace, defaulting to cert-manager regardless of the release namespace
+  - it: defaults the cluster resource namespace to the release namespace, like cert-manager does
     release:
       name: vault-issuer
-      namespace: vault-issuer
+      namespace: my-certs
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --cluster-resource-namespace=my-certs
+
+  - it: defaults the cluster resource namespace to the namespace override when set
+    release:
+      namespace: my-certs
+    set:
+      namespace: cert-manager
     asserts:
       - contains:
           path: spec.template.spec.containers[0].args
           content: --cluster-resource-namespace=cert-manager
 
-  - it: prefers an explicit cluster resource namespace over the default
+  - it: prefers an explicit cluster resource namespace over the release namespace
     release:
       namespace: cert-manager
     set:
@@ -20,13 +30,6 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].args
           content: --cluster-resource-namespace=kube-system
-
-  - it: fails when the cluster resource namespace is emptied
-    set:
-      app.issuer.clusterResourceNamespace: ""
-    asserts:
-      - failedTemplate:
-          errorPattern: app.issuer.clusterResourceNamespace must be set
 
   - it: omits replicas when replicaCount is null
     set:
@@ -52,6 +55,60 @@ tests:
           path: spec.template.spec.imagePullSecrets
           value:
             - name: registry-creds
+
+  # global.* mirrors the keys the cert-manager chart exposes, so they are
+  # inherited when vault-issuer is installed as its sub-chart.
+  - it: inherits global.imagePullSecrets and appends chart-level ones
+    set:
+      global:
+        imagePullSecrets:
+          - name: from-cert-manager
+      imagePullSecrets:
+        - name: registry-creds
+    asserts:
+      - equal:
+          path: spec.template.spec.imagePullSecrets
+          value:
+            - name: from-cert-manager
+            - name: registry-creds
+
+  - it: inherits global.priorityClassName when priorityClassName is unset
+    set:
+      global:
+        priorityClassName: system-cluster-critical
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: system-cluster-critical
+
+  - it: prefers priorityClassName over global.priorityClassName
+    set:
+      global:
+        priorityClassName: system-cluster-critical
+      priorityClassName: vault-issuer-critical
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: vault-issuer-critical
+
+  - it: merges global.commonLabels under commonLabels
+    set:
+      global:
+        commonLabels:
+          team: platform
+          tier: inherited
+      commonLabels:
+          tier: chart
+    asserts:
+      - equal:
+          path: metadata.labels.team
+          value: platform
+      - equal:
+          path: metadata.labels.tier
+          value: chart
+      - equal:
+          path: spec.template.metadata.labels.team
+          value: platform
 
   - it: keeps ambient credentials off for namespaced Issuers by default
     asserts:

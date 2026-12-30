@@ -5,8 +5,7 @@ metadata:
   name: {{ include "vault-issuer.name" . }}
   namespace: {{ include "vault-issuer.namespace" . }}
   labels:
-    app: {{ include "vault-issuer.name" . }}
-    {{- include "vault-issuer.labels" . | nindent 4 }}
+    {{- include "vault-issuer.labelsWithApp" . | nindent 4 }}
   {{- with .Values.commonAnnotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

@@ -5,9 +5,11 @@ metadata:
   name: {{ include "vault-issuer.name" . }}-metrics
   namespace: {{ include "vault-issuer.namespace" . }}
   labels:
-    app: {{ include "vault-issuer.name" . }}
-    app.kubernetes.io/component: metrics
-    {{- include "vault-issuer.labels" . | nindent 4 }}
+    {{- $labels := mergeOverwrite
+          (include "vault-issuer.labels" . | fromYaml)
+          (dict "app" (include "vault-issuer.name" .) "app.kubernetes.io/component" "metrics")
+    -}}
+    {{- toYaml $labels | nindent 4 }}
   {{- with .Values.commonAnnotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

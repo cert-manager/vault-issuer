@@ -24,17 +24,18 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        app: {{ include "vault-issuer.name" . }}
-        {{- include "vault-issuer.labels" . | nindent 8 }}
-        {{- with .Values.app.podLabels }}
-        {{- toYaml . | nindent 8 }}
-        {{- end }}
+        {{- $podLabels := mergeOverwrite
+              (include "vault-issuer.labels" . | fromYaml)
+              (.Values.app.podLabels | default dict)
+              (dict "app" (include "vault-issuer.name" .))
+        -}}
+        {{- toYaml $podLabels | nindent 8 }}
     spec:
       serviceAccountName: {{ include "vault-issuer.serviceAccountName" . }}
       {{- if hasKey .Values "automountServiceAccountToken" }}
       automountServiceAccountToken: {{ .Values.automountServiceAccountToken }}
       {{- end }}
-      {{- with concat (.Values.global.imagePullSecrets | default list) (.Values.imagePullSecrets | default list) }}
+      {{- with concat (.Values.global.imagePullSecrets | default list) (.Values.imagePullSecrets | default list) |uniq }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}

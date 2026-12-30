@@ -72,6 +72,20 @@ tests:
             - name: from-cert-manager
             - name: registry-creds
 
+  # The API server rejects duplicate imagePullSecrets under server-side apply.
+  - it: lists a pull secret once when it is set both globally and on the chart
+    set:
+      global:
+        imagePullSecrets:
+          - name: registry-creds
+      imagePullSecrets:
+        - name: registry-creds
+    asserts:
+      - equal:
+          path: spec.template.spec.imagePullSecrets
+          value:
+            - name: registry-creds
+
   - it: inherits global.priorityClassName when priorityClassName is unset
     set:
       global:
@@ -109,6 +123,36 @@ tests:
       - equal:
           path: spec.template.metadata.labels.team
           value: platform
+
+  - it: does not let common labels or podLabels override the app label the selector reads
+    set:
+      global:
+        commonLabels:
+          app: from-global
+      commonLabels:
+        app: from-chart
+      app.podLabels:
+        app: from-pod-labels
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels.app
+          value: vault-issuer
+      - equal:
+          path: spec.template.metadata.labels.app
+          value: vault-issuer
+
+  - it: lets global.commonLabels override a label the chart sets itself
+    set:
+      global:
+        commonLabels:
+          app.kubernetes.io/managed-by: argocd
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/managed-by"]
+          value: argocd
+      - equal:
+          path: spec.template.metadata.labels["app.kubernetes.io/managed-by"]
+          value: argocd
 
   - it: keeps ambient credentials off for namespaced Issuers by default
     asserts:

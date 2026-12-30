@@ -302,7 +302,7 @@ topologySpreadConstraints:
 #### **app.logFormat** ~ `string`
 > Default value:
 > ```yaml
-> json
+> text
 > ```
 
 The format of vault-issuer logging. Accepted values are text or json.
@@ -325,7 +325,7 @@ Namespaced Issuers always read their Secrets from their own namespace; this sett
   
 This must equal the `clusterResourceNamespace` of the cert-manager installation vault-issuer is replacing, otherwise existing ClusterIssuers cannot find their Secrets and go NotReady.  
   
-When unset it defaults to the release namespace, which is also cert-manager's default. That is the right value whenever vault-issuer is installed into the same namespace as cert-manager, including when it is installed as a sub-chart of the cert-manager chart. Set it explicitly if vault-issuer runs in a different namespace from cert-manager, or if cert-manager's `clusterResourceNamespace` is overridden.
+When unset it defaults to the release namespace, which is also cert-manager's default. That is the right value whenever vault-issuer is installed into the same namespace as cert-manager, including when it is installed as a sub-chart of the cert-manager chart. Set it explicitly if vault-issuer runs in a different namespace from cert-manager, or if cert-manager's `clusterResourceNamespace` is overridden or if cert-manager's namespace is overridden.
 
 #### **app.issuer.ambientCredentials** ~ `bool`
 > Default value:

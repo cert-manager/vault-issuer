@@ -29,6 +29,21 @@ tests:
           path: spec.endpoints[0].targetPort
           value: 9402
 
+  - it: does not let global.commonLabels override the Service labels the ServiceMonitor selects
+    template: metrics-service.yaml
+    set:
+      global:
+        commonLabels:
+          app: from-global
+          app.kubernetes.io/component: from-global
+    asserts:
+      - equal:
+          path: metadata.labels.app
+          value: vault-issuer
+      - equal:
+          path: metadata.labels["app.kubernetes.io/component"]
+          value: metrics
+
   - it: creates neither when the metrics Service is disabled
     set:
       app.metrics.service.enabled: false

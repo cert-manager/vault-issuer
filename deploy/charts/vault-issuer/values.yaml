@@ -186,7 +186,7 @@ topologySpreadConstraints: []
 
 app:
   # The format of vault-issuer logging. Accepted values are text or json.
-  logFormat: json
+  logFormat: text
 
   # The verbosity of vault-issuer logging. This takes a value from 1-5, with
   # the higher value being more verbose.
@@ -208,7 +208,8 @@ app:
     # installed into the same namespace as cert-manager, including when it is
     # installed as a sub-chart of the cert-manager chart. Set it explicitly if
     # vault-issuer runs in a different namespace from cert-manager, or if
-    # cert-manager's `clusterResourceNamespace` is overridden.
+    # cert-manager's `clusterResourceNamespace` is overridden or if cert-manager's
+    # namespace is overridden.
     # +docs:property
     clusterResourceNamespace: ""
 
